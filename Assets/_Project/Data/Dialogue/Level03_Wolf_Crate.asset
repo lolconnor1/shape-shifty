@@ -27,8 +27,15 @@ MonoBehaviour:
   - byPlayer: 0
     text: Don't overdo it, mind. A pack gets bored of the same song.
   - byPlayer: 0
-    text: And if you find a bone... throw it. Nobody can resist a bone. Not even
-      me.
+    text: Throw a bone and nobody can resist it. Not even me.
+  - byPlayer: 0
+    text: Speaking of bones. That door's latched, but the latch rope runs into my
+      crate. I could give it a tug... for a bone.
+  - byPlayer: 1
+    text: And where am I meant to find a bone?
+  - byPlayer: 0
+    text: That glass cabinet. The keeper keeps one in there. Cheap glass. It rattles
+      every time I howl. A proper howl would have it in pieces.
   - byPlayer: 0
     text: The way out's the culvert at the far end. There's a grate across it. Rat-sized
       problem, that. Zzz...

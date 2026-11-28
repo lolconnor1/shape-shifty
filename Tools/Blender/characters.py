@@ -145,6 +145,14 @@ def human(name, keeper):
            'UpperArm.L': (25, -30, 0), 'Forearm.L': (-35, 0, 0), 'UpperArm.R': (-35, 30, 0), 'Forearm.R': (-45, 0, 0),
            'Spine': (6, 0, 0), 'Head': (-6, 0, 0)}
     c.clip('Air', 10, {0: air, 10: air})
+    # Sit: on a seat about 0.42 m high, centred just behind the feet-origin, hands resting on
+    # the thighs, breathing and glancing about a little.
+    sit = {'Hips@': (0, 0, -0.42), 'Thigh.L': (-88, 0, 0), 'Thigh.R': (-88, 0, 0),
+           'Shin.L': (84, 0, 0), 'Shin.R': (84, 0, 0), 'Foot.L': (4, 0, 0), 'Foot.R': (4, 0, 0),
+           'Spine': (-4, 0, 0), 'Chest': (2, 0, 0),
+           'UpperArm.L': (-15, -6, 0), 'UpperArm.R': (-15, 6, 0), 'Forearm.L': (-50, 0, 0), 'Forearm.R': (-50, 0, 0)}
+    breathe = dict(sit, **{'Hips@': (0, 0, -0.415), 'Chest': (0, 0, 0), 'Head': (2, 0, 6)})
+    c.clip('Sit', 90, {0: sit, 45: breathe, 90: sit})
     return c
 
 
@@ -685,7 +693,7 @@ CHARACTERS = {
 # Clip and how far through it, for the preview sheets.
 PREVIEW_FRAMES = [('Idle', 0), ('Walk', 0), ('Walk', 0.25), ('Walk', 0.5),
                   ('Trot', 0), ('Trot', 0.25), ('Trot', 0.5), ('Trot', 0.75),
-                  ('Run', 0), ('Run', 0.25), ('Run', 0.5), ('Run', 0.75)]
+                  ('Run', 0), ('Run', 0.25), ('Run', 0.5), ('Run', 0.75), ('Sit', 0), ('Sit', 0.5)]
 
 
 def main(argv):
