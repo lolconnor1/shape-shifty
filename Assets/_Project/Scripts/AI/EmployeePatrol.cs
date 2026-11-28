@@ -24,11 +24,10 @@ namespace ShapeShifty.AI
         [SerializeField] float waitTime = 3f;
         [Tooltip("How far the employee glances left and right while waiting.")]
         [SerializeField] float lookAroundAngle = 45f;
-        [Tooltip("Sit down while waiting at a waypoint (e.g. at a desk).")]
+        [Tooltip("Sit down while waiting at a waypoint (e.g. at a desk): put a seat about 0.42 m high just behind the waypoint.")]
         [SerializeField] bool sitWhileWaiting;
-        [Tooltip("Lowered to sit down.")]
+        [Tooltip("The model. Its Animator plays the sitting animation (\"Sitting\"); it's also what shakes when stunned.")]
         [SerializeField] Transform visual;
-        [SerializeField] float sitDrop = 0.45f;
 
         [Header("Investigating")]
         [Tooltip("Seconds between hearing something and getting up to look.")]
@@ -71,7 +70,11 @@ namespace ShapeShifty.AI
         int index;
         bool waiting;
         float waitTimer;
-        float visualHeight;
+        Animator visualAnimator;
+        Transform head;
+        bool sittingNow;
+        float seatTwist;
+        static readonly int SittingId = Animator.StringToHash("Sitting");
 
         // Where the employee was sent by Investigate(), and for how long they look once there.
         bool investigating;
@@ -120,7 +123,11 @@ namespace ShapeShifty.AI
             vision = GetComponent<VisionCone>();
             meterFillRenderer = meterFill.GetComponentInChildren<Renderer>();
             block = new MaterialPropertyBlock();
-            if (visual != null) visualHeight = visual.localPosition.y;
+            if (visual == null) visual = transform.Find("Visual");
+            visualAnimator = (visual != null ? visual : transform).GetComponentInChildren<Animator>();
+            if (visualAnimator != null)
+                foreach (var t in visualAnimator.GetComponentsInChildren<Transform>())
+                    if (t.name == "Head") { head = t; break; }
             if (investigateIcon != null) investigateMark = investigateIcon.transform.GetChild(0);
             if (dazedIcon != null) dazedIcon.SetActive(false);
         }
@@ -318,19 +325,38 @@ namespace ShapeShifty.AI
 
         void UpdateSitting()
         {
-            if (visual == null || !sitWhileWaiting) return;
-            bool sitting = waiting && !investigating && vision.Detection <= 0f;
-            Vector3 p = visual.localPosition;
-            p.y = Mathf.MoveTowards(p.y, sitting ? visualHeight - sitDrop : visualHeight, Time.deltaTime * 1.5f);
-            visual.localPosition = p;
+            if (visualAnimator == null || !sitWhileWaiting) return;
+            // Gets up for anything: something seen, a job to do, a chase, a shock.
+            bool sitting = waiting && !investigating && !chasing && !IsStunned && !IsOnErrand && vision.Detection <= 0f;
+            visualAnimator.SetBool(SittingId, sitting);
+            sittingNow = sitting;
         }
 
         // After the camera has moved, so the icons face where the camera is this frame.
         void LateUpdate()
         {
+            UpdateSeatedGlance();
             UpdateAlertIcon();
             UpdateInvestigateIcon();
             UpdateDazedIcon();
+        }
+
+        // Glancing about turns the employee (and what they can see), but someone sitting
+        // down only turns their head: the body stays square to the seat, facing the way the
+        // waypoint does. Eases back when they get up. After the Animator, so the head sticks.
+        void UpdateSeatedGlance()
+        {
+            if (visual == null || !sitWhileWaiting || IsStunned || waypoints.Length == 0) return;
+            float target = 0f;
+            if (sittingNow)
+            {
+                Vector3 seat = waypoints[index].forward;
+                seat.y = 0f;
+                target = -Vector3.SignedAngle(seat, transform.forward, Vector3.up);
+            }
+            seatTwist = Mathf.MoveTowards(seatTwist, target, Time.deltaTime * (sittingNow ? 400f : 160f));
+            visual.localRotation = Quaternion.Euler(0f, seatTwist, 0f);
+            if (head != null && seatTwist != 0f) head.rotation = Quaternion.AngleAxis(-seatTwist, Vector3.up) * head.rotation;
         }
 
         void UpdateDazedIcon()
@@ -351,8 +377,13 @@ namespace ShapeShifty.AI
                 TurnTowards(Quaternion.Euler(0f, glance, 0f) * point.forward);
                 if (waitTimer >= waitTime)
                 {
-                    waiting = false;
-                    index = (index + 1) % waypoints.Length;
+                    // A post rather than a route: just carry on waiting (and sitting).
+                    if (waypoints.Length == 1) waitTimer = 0f;
+                    else
+                    {
+                        waiting = false;
+                        index = (index + 1) % waypoints.Length;
+                    }
                 }
                 return;
             }

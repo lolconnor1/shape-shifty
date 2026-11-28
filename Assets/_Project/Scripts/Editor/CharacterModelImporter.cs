@@ -11,13 +11,14 @@ namespace ShapeShifty.EditorTools
     // Tools/Blender/characters.py): Unity's axes baked in, every clip looping, matte
     // materials (shiny gold), and an Animator Controller beside each model for LocomotionAnimator:
     // a blend of Idle, Walk, Trot (if it has one) and Run on "Gait" played at "PlaySpeed",
-    // and Air while not "Grounded". Re-exporting a model from Blender rebuilds its controller.
+    // and Air while not "Grounded", and Sit (if it has one) while "Sitting". Re-exporting a model
+    // from Blender rebuilds its controller.
     public class CharacterModelImporter : AssetPostprocessor
     {
         const string Folder = "Assets/_Project/Art/Models/Characters/";
 
         // Bump when changing what this does to an import, so Unity reimports the models.
-        public override uint GetVersion() => 5;
+        public override uint GetVersion() => 6;
         // After URP's own material set-up from the FBX, so the finish below sticks.
         public override int GetPostprocessOrder() => 10;
 
@@ -78,6 +79,7 @@ namespace ShapeShifty.EditorTools
             controller.AddParameter(new AnimatorControllerParameter { name = "Gait", type = AnimatorControllerParameterType.Float });
             controller.AddParameter(new AnimatorControllerParameter { name = "PlaySpeed", type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
             controller.AddParameter(new AnimatorControllerParameter { name = "Grounded", type = AnimatorControllerParameterType.Bool, defaultBool = true });
+            controller.AddParameter(new AnimatorControllerParameter { name = "Sitting", type = AnimatorControllerParameterType.Bool });
 
             var tree = new BlendTree
             {
@@ -111,6 +113,19 @@ namespace ShapeShifty.EditorTools
                 land.hasExitTime = false;
                 land.duration = 0.08f;
                 land.AddCondition(AnimatorConditionMode.If, 0f, "Grounded");
+            }
+            if (clips.TryGetValue("Sit", out var sitClip))
+            {
+                var sit = machine.AddState("Sit");
+                sit.motion = sitClip;
+                var down = move.AddTransition(sit);
+                down.hasExitTime = false;
+                down.duration = 0.35f;
+                down.AddCondition(AnimatorConditionMode.If, 0f, "Sitting");
+                var up = sit.AddTransition(move);
+                up.hasExitTime = false;
+                up.duration = 0.25f;
+                up.AddCondition(AnimatorConditionMode.IfNot, 0f, "Sitting");
             }
             EditorUtility.SetDirty(controller);
             AssetDatabase.SaveAssetIfDirty(controller);
