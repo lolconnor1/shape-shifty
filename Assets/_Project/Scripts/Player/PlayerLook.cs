@@ -55,7 +55,7 @@ namespace ShapeShifty.Player
             if (fromGamepad)
                 look *= stickSensitivity * Time.deltaTime;
             else
-                look = Cursor.lockState == CursorLockMode.Locked ? look * mouseSensitivity : Vector2.zero;
+                look = Cursor.lockState == CursorLockMode.Locked ? look * mouseSensitivity * ShapeShifty.UI.GameSettings.Sensitivity : Vector2.zero;
 
             yaw += look.x;
             pitch = Mathf.Clamp(pitch + (invertY ? look.y : -look.y), minPitch, maxPitch);

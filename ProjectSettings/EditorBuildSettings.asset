@@ -26,9 +26,6 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/Levels/Level_05.unity
     guid: fa9abc3fd14aa6d4eb04453b55e6ac9e
-  - enabled: 1
-    path: Assets/_Project/Scenes/Testing/TestHall.unity
-    guid: 3e984b98098f1de46bb67199a42b648f
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0
