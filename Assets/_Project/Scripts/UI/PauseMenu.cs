@@ -8,9 +8,9 @@ using UnityEngine.UI;
 
 namespace ShapeShifty.UI
 {
-    // Esc (or a gamepad's Start) pauses a level: time stops, sound pauses, the cursor's freed,
-    // and the menu offers Resume, Restart, Controls and Main Menu, plus volume and mouse
-    // sensitivity. Esc again (or Resume) carries on. It also opens by itself if the mouse gets
+    // Esc (or a gamepad's Start) pauses a level: time stops, sound pauses (the music only
+    // goes quieter), the cursor's freed, and the menu offers Resume, Restart, Controls and
+    // Main Menu, plus volume, music volume and mouse sensitivity. Esc again (or Resume) carries on. It also opens by itself if the mouse gets
     // let go while playing: a web browser takes Esc to release the mouse before the game sees
     // the key. Only while the player has control, so not during cutscenes or the caught screen.
     // Lives on the PlayerRig prefab, so every level has one.
@@ -23,6 +23,7 @@ namespace ShapeShifty.UI
         [SerializeField] GameObject firstSelected;
         [SerializeField] GameObject controlsBack;
         [SerializeField] Slider volume;
+        [SerializeField] Slider music;
         [SerializeField] Slider sensitivity;
 
         GameObject player;
@@ -37,6 +38,7 @@ namespace ShapeShifty.UI
             panel.SetActive(false);
             IsPaused = false;
             volume.SetValueWithoutNotify(GameSettings.Volume);
+            if (music != null) music.SetValueWithoutNotify(GameSettings.MusicVolume);
             sensitivity.SetValueWithoutNotify(GameSettings.Sensitivity);
         }
 
@@ -130,6 +132,7 @@ namespace ShapeShifty.UI
         }
 
         public void SetVolume(float value) => GameSettings.Volume = value;
+        public void SetMusicVolume(float value) => GameSettings.MusicVolume = value;
         public void SetSensitivity(float value) => GameSettings.Sensitivity = value;
 
         void Leave()

@@ -71,6 +71,7 @@ namespace ShapeShifty.Levels
             foreach (var b in beacons) if (b != null) b.gameObject.SetActive(true);
             if (goose != null) goose.Panic();
             siren = Sfx.Loop(Sound.Alarm, 0.6f);
+            Music.PlayChase();
             onBegin.Invoke();
             if (hud != null) hud.ShowMessage("ALARM! Get out before the lockdown!");
             StartCoroutine(LetTheDogsOut());

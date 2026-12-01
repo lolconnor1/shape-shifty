@@ -31,6 +31,7 @@ namespace ShapeShifty.UI
             if (player != null) PlayerControls.SetEnabled(player, false); // also frees the cursor
             panel.gameObject.SetActive(true);
             Sfx.Play(Sound.LevelDone);
+            Music.FadeOut(1.5f);
             StartCoroutine(FadeIn());
         }
 

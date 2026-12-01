@@ -3,10 +3,11 @@ using UnityEngine;
 namespace ShapeShifty.UI
 {
     // The player's settings, kept between sessions (PlayerPrefs, which a web build keeps in
-    // the browser): overall volume and mouse sensitivity. Applied as soon as the game starts.
+    // the browser): overall volume, music volume and mouse sensitivity. Applied as soon as the game starts.
     public static class GameSettings
     {
         const string VolumeKey = "volume";
+        const string MusicVolumeKey = "musicVolume";
         const string SensitivityKey = "mouseSensitivity";
 
         // 0..1, on top of every sound's own volume.
@@ -18,6 +19,13 @@ namespace ShapeShifty.UI
                 PlayerPrefs.SetFloat(VolumeKey, Mathf.Clamp01(value));
                 AudioListener.volume = Volume;
             }
+        }
+
+        // 0..1, the music on its own (Audio/Music), under the overall volume.
+        public static float MusicVolume
+        {
+            get => PlayerPrefs.GetFloat(MusicVolumeKey, 1f);
+            set => PlayerPrefs.SetFloat(MusicVolumeKey, Mathf.Clamp01(value));
         }
 
         // A multiplier on PlayerLook's mouse sensitivity: 1 is as the game was tuned.

@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f419e03282b8b094394eb74c4360f558, type: 3}
+  m_Name: MusicBank
+  m_EditorClassIdentifier: 
+  masterVolume: 1
+  fadeTime: 1.5
+  tracks:
+  - clip: {fileID: 8300000, guid: bfb0aaf8d39349b4dae8a31cf21af618, type: 3}
+    volume: 0.5
+    scenes:
+    - MainMenu
+    - Level_05
+  - clip: {fileID: 8300000, guid: de858d5ef4ff2554fabfcc71ba9eab29, type: 3}
+    volume: 0.55
+    scenes:
+    - Tutorial
+    - Level_01
+  - clip: {fileID: 8300000, guid: d2cde990b336f1d4ba6c50a5fd569658, type: 3}
+    volume: 0.38
+    scenes:
+    - Level_02
+    - Level_03
+  - clip: {fileID: 8300000, guid: fa97fe2ad1e7ec14cb4e3a103df29666, type: 3}
+    volume: 0.35
+    scenes:
+    - Level_04
+  chase:
+    clip: {fileID: 8300000, guid: 662ce253a65df9340a93d92b63c43d9d, type: 3}
+    volume: 0.45
+    scenes: []
