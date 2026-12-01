@@ -1,0 +1,34 @@
+<size=180%><color=#FFD36B>ESCAPED!</color></size>
+You got away with the Golden Goose.
+
+
+
+<size=130%><color=#FFD36B>SHAPE-SHIFTY</color></size>
+Made for GitHub Game Off 2026
+
+
+<color=#FFD36B>Made by</color>
+Connor
+
+
+<color=#FFD36B>Music</color>
+Covert Operations by artisticdude
+Deliberate Concealment by northivanastan
+Covert Action by congusbongus
+Bamboo Blitz by Tsorthan Grove
+Chase in the night by Samza
+<size=75%>(all CC0, from OpenGameArt.org)</size>
+
+
+<color=#FFD36B>Sound effects</color>
+Kenney (kenney.nl)
+and CC0 sounds from OpenGameArt.org
+
+
+<color=#FFD36B>Made with</color>
+Unity and Blender
+
+
+
+
+<size=130%>Thanks for playing!</size>

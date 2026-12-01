@@ -24,6 +24,7 @@ namespace ShapeShifty.Player
 
         InputAction lookAction;
         float yaw, pitch;
+        float usualMouseMove;
 
         void Awake()
         {
@@ -54,12 +55,33 @@ namespace ShapeShifty.Player
             bool fromGamepad = lookAction.activeControl?.device is Gamepad;
             if (fromGamepad)
                 look *= stickSensitivity * Time.deltaTime;
+            else if (Cursor.lockState != CursorLockMode.Locked)
+                look = Vector2.zero;
             else
-                look = Cursor.lockState == CursorLockMode.Locked ? look * mouseSensitivity : Vector2.zero;
+            {
+#if UNITY_WEBGL && !UNITY_EDITOR
+                look = DropSpike(look, ref usualMouseMove);
+#endif
+                look *= mouseSensitivity * ShapeShifty.UI.GameSettings.Sensitivity;
+            }
 
             yaw += look.x;
             pitch = Mathf.Clamp(pitch + (invertY ? look.y : -look.y), minPitch, maxPitch);
             cameraTarget.rotation = Quaternion.Euler(pitch, yaw, 0f);
+        }
+
+        // Browsers sometimes report one wildly wrong mouse movement while the mouse is locked
+        // (a known Chrome/Edge bug, worst when the mouse moves fast), which spun the camera to a
+        // random angle. A movement far bigger than the mouse has been moving lately is dropped.
+        // A real sudden flick loses a frame or two at most: the "usual" amount catches up fast.
+        public static Vector2 DropSpike(Vector2 move, ref float usual)
+        {
+            const float AlwaysFine = 250f; // pixels in one frame
+            const float TimesUsual = 4f;
+            float size = move.magnitude;
+            float limit = Mathf.Max(AlwaysFine, usual * TimesUsual);
+            usual = Mathf.Lerp(usual, Mathf.Min(size, limit), 0.3f);
+            return size > limit ? Vector2.zero : move;
         }
 
         static void SetCursorLocked(bool locked)
