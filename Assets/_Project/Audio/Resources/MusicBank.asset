@@ -38,3 +38,7 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: 662ce253a65df9340a93d92b63c43d9d, type: 3}
     volume: 0.45
     scenes: []
+  credits:
+    clip: {fileID: 8300000, guid: bfb0aaf8d39349b4dae8a31cf21af618, type: 3}
+    volume: 0.5
+    scenes: []

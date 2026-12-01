@@ -8,7 +8,8 @@ namespace ShapeShifty.UI
 {
     // How the howling's going, shown only in a form that can howl (see PlayerHowl): whether
     // the microphone is listening, how loud the player is against the level that counts as
-    // a howl, and a big "AWOOO" while they're at it. Also a hint for throwing a carried bone.
+    // a howl, and a big "AWOOO" while they're at it. Also a hint for throwing whatever's
+    // carried: a bone, or a keycard (which is a bone underneath).
     public class HowlHud : MonoBehaviour
     {
         [SerializeField] PlayerHowl howl;
@@ -32,6 +33,7 @@ namespace ShapeShifty.UI
         [SerializeField] TMP_Text carryText;
 
         string howlKey, microphoneKey, throwKey;
+        string carrying;
         MicrophoneLevel.Status shownStatus = (MicrophoneLevel.Status)(-1);
 
         void Awake()
@@ -43,7 +45,6 @@ namespace ShapeShifty.UI
             panel.alpha = 0f;
             howlText.SetActive(false);
             carryHint.SetActive(false);
-            carryText.text = throwKey.StartsWith("LMB") ? "Click to throw the bone" : $"{throwKey} to throw the bone";
         }
 
         void Update()
@@ -59,8 +60,16 @@ namespace ShapeShifty.UI
             }
             if (howlText.activeSelf != howl.IsHowling) howlText.SetActive(howl.IsHowling);
             if (howl.IsHowling) howlText.transform.localScale = Vector3.one * (1f + Mathf.Sin(Time.unscaledTime * 8f) * 0.06f);
-            bool carrying = carry != null && carry.HasBone;
-            if (carryHint.activeSelf != carrying) carryHint.SetActive(carrying);
+            bool holding = carry != null && carry.HasBone;
+            if (carryHint.activeSelf != holding) carryHint.SetActive(holding);
+            if (holding) ShowCarrying(carry.Held != null && carry.Held.GetComponent<ShapeShifty.Levels.KeyCard>() != null ? "keycard" : "bone");
+        }
+
+        void ShowCarrying(string thing)
+        {
+            if (thing == carrying) return;
+            carrying = thing;
+            carryText.text = throwKey.StartsWith("LMB") ? $"Click to throw the {thing}" : $"{throwKey} to throw the {thing}";
         }
 
         void ShowStatus(MicrophoneLevel.Status state)

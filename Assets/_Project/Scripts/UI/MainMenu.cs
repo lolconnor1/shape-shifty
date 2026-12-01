@@ -54,7 +54,11 @@ namespace ShapeShifty.UI
             Cursor.visible = true;
             UnlockedShapes.ForgetAll();
 
-            playButton.onClick.AddListener(() => Load(levels[0]));
+            playButton.onClick.AddListener(() =>
+            {
+                ShapeShifty.Levels.OpeningCutscene.Requested = true;
+                Load(levels[0]);
+            });
             levelsButton.onClick.AddListener(() => Show(levelsPage));
             controlsButton.onClick.AddListener(() => Show(controlsPage));
             levelsBack.onClick.AddListener(() => Show(mainPage));

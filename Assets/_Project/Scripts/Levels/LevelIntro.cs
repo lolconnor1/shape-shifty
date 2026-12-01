@@ -104,8 +104,18 @@ namespace ShapeShifty.Levels
 
         void OnDestroy() => skipAction.Dispose();
 
+        // Whether it'll play when the level starts: not if it's already played this session.
+        public bool WillPlay => exit != null && !played.Contains(gameObject.scene.path);
+
         IEnumerator Start()
         {
+            // The game's opening comes first, and hands over with the bars still showing.
+            bool afterOpening = false;
+            while (OpeningCutscene.Running)
+            {
+                afterOpening = true;
+                yield return null;
+            }
             if (screenFade != null && fadeInTime > 0f) StartCoroutine(FadeIn());
             if (exit == null || !played.Add(gameObject.scene.path)) yield break;
 
@@ -120,6 +130,11 @@ namespace ShapeShifty.Levels
             brain.DefaultBlend = new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.Cut, 0f);
             introCamera.enabled = true;
             skipAction.Enable();
+            if (afterOpening)
+            {
+                caption.text = captionText;
+                ShowScreen(1f);
+            }
 
             bool skipped = false;
             if (openingShot != null)
@@ -246,7 +261,7 @@ namespace ShapeShifty.Levels
         }
 
         // Catmull-Rom curve through every point, at roughly even speed along its length.
-        static Vector3 PointOnPath(List<Vector3> points, float progress)
+        public static Vector3 PointOnPath(List<Vector3> points, float progress)
         {
             float total = 0f;
             for (int i = 1; i < points.Count; i++) total += Vector3.Distance(points[i - 1], points[i]);

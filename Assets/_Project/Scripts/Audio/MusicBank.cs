@@ -24,6 +24,8 @@ namespace ShapeShifty.Audio
         public Track[] tracks = new Track[0];
         [Tooltip("Played from Music.PlayChase(), e.g. when the alarm goes off in the last level.")]
         public Track chase;
+        [Tooltip("Played from Music.PlayCredits(), over the end credits.")]
+        public Track credits;
 
         public Track ForScene(string scene)
         {

@@ -23,6 +23,8 @@ namespace ShapeShifty.AI
         public bool IsCarried => shapeshifter != null;
 
         PlayerShapeshifter shapeshifter;
+        Transform ridingOn;
+        float rideScale;
         Vector3 bodyRest;
         Quaternion wingLRest, wingRRest;
         float nextHonk;
@@ -76,9 +78,25 @@ namespace ShapeShifty.AI
             wingR.localRotation = Quaternion.AngleAxis(-a, along) * wingRRest;
         }
 
+        // Rides somewhere else from now on (the getaway van's roof), still flapping and honking.
+        public void Ride(Transform seat, float scale)
+        {
+            ridingOn = seat;
+            rideScale = scale;
+            transform.SetParent(seat, false);
+            transform.localRotation = Quaternion.identity;
+            Sit();
+        }
+
         // On top of the current form, at a size to suit it.
         void Sit()
         {
+            if (ridingOn != null)
+            {
+                transform.localPosition = Vector3.zero;
+                transform.localScale = Vector3.one * rideScale;
+                return;
+            }
             var form = shapeshifter.Current;
             float height = form != null ? form.height : 1.8f;
             transform.localPosition = Vector3.up * (height * carriedHeight);

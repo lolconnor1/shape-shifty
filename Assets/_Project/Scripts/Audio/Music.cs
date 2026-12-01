@@ -9,7 +9,7 @@ namespace ShapeShifty.Audio
     // with the track the MusicBank gives it, cross-fading from the last one. A restart, or the
     // next level with the same track, carries on instead of starting the song again.
     // Music.PlayChase() switches to the chase track until the next scene loads, and
-    // Music.FadeOut() lets it die away (the end screen). It keeps playing, quieter, while the
+    // Music.PlayCredits() plays the end credits' track, and Music.FadeOut() lets it die away. It keeps playing, quieter, while the
     // game's paused or caught, and drops right down while the microphone's listening, so the
     // howl doesn't hear the game's own music through the speakers.
     public class Music : MonoBehaviour
@@ -73,6 +73,11 @@ namespace ShapeShifty.Audio
         public static void PlayChase()
         {
             if (instance != null) instance.Switch(instance.bank.chase, 0.5f);
+        }
+
+        public static void PlayCredits()
+        {
+            if (instance != null) instance.Switch(instance.bank.credits, 2f);
         }
 
         public static void FadeOut(float seconds)
